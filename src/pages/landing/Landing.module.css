@@ -1,0 +1,110 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(17, 17, 17, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mantine-color-dark-8);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 180px 0 120px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    50% 35% at 50% 0%,
+    rgba(254, 99, 72, 0.2),
+    rgba(254, 99, 72, 0.06) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  font-size: clamp(2.25rem, 6.5vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.highlight {
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-primary-4),
+    var(--mantine-color-primary-7)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.section {
+  padding: 80px 0;
+}
+
+.featureCard {
+  height: 100%;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease;
+}
+
+.featureCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--mantine-color-primary-8);
+}
+
+.stepNumber {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--mantine-color-primary-4);
+  border: 1px solid var(--mantine-color-primary-8);
+  background: rgba(254, 99, 72, 0.08);
+  flex-shrink: 0;
+}
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(254, 99, 72, 0.35);
+  background:
+    radial-gradient(
+      80% 120% at 50% 0%,
+      rgba(254, 99, 72, 0.16),
+      transparent 70%
+    ),
+    var(--mantine-color-dark-8);
+}
+
+.footer {
+  border-top: 1px solid var(--mantine-color-dark-8);
+}
+
+.footerLink {
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.footerLink:hover {
+  color: var(--mantine-color-primary-4);
+}

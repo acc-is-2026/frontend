@@ -16,6 +16,7 @@ import MovieDetails from "@/pages/movie/MovieDetails";
 import CollectionDetails from "@/pages/collection/CollectionDetails";
 import ShowDetails from "@/pages/tv/ShowDetails";
 import EpisodeDetails from "@/pages/tv/EpisodeDetails";
+import Landing from "@/pages/landing/Landing";
 
 const router = createBrowserRouter([
   {
@@ -75,6 +76,7 @@ const router = createBrowserRouter([
       { path: "/reset-password", element: <ResetPassword /> },
     ],
   },
+  { path: "/welcome", element: <Landing /> },
   { path: "*", element: <NotFound /> },
 ]);
 

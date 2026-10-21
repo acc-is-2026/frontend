@@ -22,6 +22,10 @@ const ProtectedRoute = () => {
       logout();
     }
 
+    if (location.pathname === "/") {
+      return <Navigate to="/welcome" replace />;
+    }
+
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

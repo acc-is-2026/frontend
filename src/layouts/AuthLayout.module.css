@@ -1,0 +1,27 @@
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    /* top-left */
+    radial-gradient(
+      28% 32% at 0% 0%,
+      rgba(254, 99, 72, 0.13),
+      rgba(254, 99, 72, 0.05) 40%,
+      transparent 75%
+    ),
+    /* bottom-right */
+    radial-gradient(
+        28% 32% at 100% 100%,
+        rgba(254, 99, 72, 0.11),
+        rgba(254, 99, 72, 0.04) 40%,
+        transparent 75%
+      );
+}
+
+@media (max-width: 48em) {
+  .background {
+    display: none;
+  }
+}

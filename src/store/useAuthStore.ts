@@ -1,39 +1,19 @@
-import { usersService } from "@/services/users.service";
-import type { AuthState } from "@/types/auth.type";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import type { AuthState } from "@/types/auth.type";
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  accessToken: null,
+  isAuthenticated: false,
+  isInitializing: true,
 
-      login: (userData, userToken) => {
-        set({ user: userData, token: userToken, isAuthenticated: true });
-      },
+  setSession: (user, accessToken) =>
+    set({ user, accessToken, isAuthenticated: true }),
 
-      logout: () => {
-        set({ user: null, token: null, isAuthenticated: false });
-      },
+  setUser: (user) => set({ user }),
 
-      syncUser: async () => {
-        const { token } = get();
+  clearSession: () =>
+    set({ user: null, accessToken: null, isAuthenticated: false }),
 
-        if (!token) return;
-
-        try {
-          const freshUser = await usersService.getMe();
-          set({ user: freshUser });
-        } catch (error) {
-          console.error("Failed to sync user data:", error);
-        }
-      },
-    }),
-    {
-      name: "auth-storage",
-      storage: createJSONStorage(() => localStorage),
-    },
-  ),
-);
+  finishInitializing: () => set({ isInitializing: false }),
+}));

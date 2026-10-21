@@ -20,12 +20,14 @@ export interface User {
 
 export interface AuthState {
   user: User | null;
-  token: string | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
+  isInitializing: boolean;
 
-  login: (userData: User, userToken: string) => void;
-  logout: () => void;
-  syncUser: () => Promise<void>;
+  setSession: (user: User, accessToken: string) => void;
+  setUser: (user: User) => void;
+  clearSession: () => void;
+  finishInitializing: () => void;
 }
 
 export interface ResetPasswordData {
@@ -35,7 +37,7 @@ export interface ResetPasswordData {
 
 export interface AuthResponse {
   user: User;
-  token: string;
+  accessToken: string;
 }
 
 export interface MessageResponse {

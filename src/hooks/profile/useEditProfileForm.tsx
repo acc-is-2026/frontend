@@ -68,7 +68,7 @@ export const useEditProfileForm = (onSuccess: () => void) => {
 
     try {
       const updatedUser = await usersService.updateProfile(payload);
-      useAuthStore.setState({ user: updatedUser });
+      useAuthStore.getState().setUser(updatedUser);
 
       notifications.show({
         title: "Success",

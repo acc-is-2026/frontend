@@ -11,6 +11,8 @@ import { Home } from "@/pages/home/Home";
 import List from "@/pages/list/List";
 import Watchlist from "@/pages/watchlist/Watchlist";
 import { Search } from "@/pages/search/Search";
+import MovieDetails from "@/pages/movie/MovieDetails";
+import CollectionDetails from "@/pages/collection/CollectionDetails";
 
 const router = createBrowserRouter([
   {
@@ -35,6 +37,15 @@ const router = createBrowserRouter([
           {
             path: "search",
             element: <Search />,
+          },
+          {
+            path: "movie/:id",
+            element: <MovieDetails />,
+          },
+
+          {
+            path: "collection/:id",
+            element: <CollectionDetails />,
           },
         ],
       },

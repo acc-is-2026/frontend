@@ -9,6 +9,7 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 import NotFound from "@/pages/notFound/NotFound";
 import { Home } from "@/pages/home/Home";
 import List from "@/pages/list/List";
+import Watchlist from "@/pages/watchlist/Watchlist";
 import { Search } from "@/pages/search/Search";
 
 const router = createBrowserRouter([
@@ -26,6 +27,10 @@ const router = createBrowserRouter([
           {
             path: "list",
             element: <List />,
+          },
+          {
+            path: "watchlist",
+            element: <Watchlist />,
           },
           {
             path: "search",

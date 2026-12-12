@@ -14,6 +14,7 @@ import { Search } from "@/pages/search/Search";
 import MovieDetails from "@/pages/movie/MovieDetails";
 import CollectionDetails from "@/pages/collection/CollectionDetails";
 import ShowDetails from "@/pages/tv/ShowDetails";
+import EpisodeDetails from "@/pages/tv/EpisodeDetails";
 
 const router = createBrowserRouter([
   {
@@ -46,6 +47,10 @@ const router = createBrowserRouter([
           {
             path: "tv/:id",
             element: <ShowDetails />,
+          },
+          {
+            path: "tv/:id/season/:season/episode/:episode",
+            element: <EpisodeDetails />,
           },
 
           {

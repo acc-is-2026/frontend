@@ -1,4 +1,4 @@
-import { api } from "@/api/api";
+import { api, refreshSession } from "@/api/api";
 import { useAuthStore } from "../store/useAuthStore";
 import type {
   AuthResponse,
@@ -8,24 +8,51 @@ import type {
   ResetPasswordData,
 } from "@/types/auth.type";
 
+let bootstrapPromise: Promise<void> | null = null;
+
 export const authService = {
   login: async (credentials: LoginDTO): Promise<AuthResponse> => {
-    const response = await api.post<AuthResponse>("/auth/login", credentials);
-    const { user, token } = response.data;
-    useAuthStore.getState().login(user, token);
-
-    return response.data;
+    const { data } = await api.post<AuthResponse>("/auth/login", credentials);
+    useAuthStore.getState().setSession(data.user, data.accessToken);
+    return data;
   },
 
   register: async (credentials: RegisterDTO): Promise<AuthResponse> => {
-    const response = await api.post<AuthResponse>(
+    const { data } = await api.post<AuthResponse>(
       "/auth/register",
       credentials,
     );
-    const { user, token } = response.data;
-    useAuthStore.getState().login(user, token);
+    useAuthStore.getState().setSession(data.user, data.accessToken);
+    return data;
+  },
 
-    return response.data;
+  logout: async (): Promise<void> => {
+    try {
+      await api.post("/auth/logout");
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      useAuthStore.getState().clearSession();
+    }
+  },
+
+  bootstrap: (): Promise<void> => {
+    if (!bootstrapPromise) {
+      bootstrapPromise = (async () => {
+        try {
+          localStorage.removeItem("auth-storage");
+        } catch {}
+
+        try {
+          await refreshSession();
+        } catch {
+        } finally {
+          useAuthStore.getState().finishInitializing();
+        }
+      })();
+    }
+
+    return bootstrapPromise;
   },
 
   forgotPassword: async (email: string): Promise<MessageResponse> => {
@@ -40,6 +67,7 @@ export const authService = {
       "/auth/reset-password",
       data,
     );
+    useAuthStore.getState().clearSession();
     return response.data;
   },
 };

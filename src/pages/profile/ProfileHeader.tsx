@@ -16,11 +16,11 @@ import {
 import { useNavigate } from "react-router-dom";
 
 const ProfileHeader = () => {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await authService.logout();
     navigate("/login", { replace: true });
   };
 

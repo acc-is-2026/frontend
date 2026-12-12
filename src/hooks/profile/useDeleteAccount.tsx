@@ -20,7 +20,7 @@ export const useDeleteAccount = () => {
 
     try {
       await usersService.deleteProfile();
-      useAuthStore.getState().logout();
+      useAuthStore.getState().clearSession();
 
       notifications.show({
         title: "Account deleted",

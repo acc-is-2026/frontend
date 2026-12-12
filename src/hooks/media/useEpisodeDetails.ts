@@ -6,6 +6,7 @@ import { formatRuntime } from "@/utils/format.utils";
 import { mapEpisodeCast } from "@/utils/details.utils";
 import type { TmdbEpisodeFullDetails } from "@/types/tmdb.type";
 import type { DetailsCastMember } from "@/types/details.type";
+import { getTodayLocal } from "@/utils/nextEpisode.util";
 
 export interface EpisodeDetailsView {
   title: string;
@@ -33,8 +34,7 @@ const mapEpisode = (ep: TmdbEpisodeFullDetails): EpisodeDetailsView => ({
   stillPath: ep.still_path,
   airDate: ep.air_date ? formatAirDate(ep.air_date) : undefined,
   runtime: ep.runtime ? formatRuntime(ep.runtime) : undefined,
-  isAired:
-    !!ep.air_date && ep.air_date <= new Date().toISOString().slice(0, 10),
+  isAired: !!ep.air_date && ep.air_date <= getTodayLocal(),
   directors: [
     ...new Set(
       ep.credits.crew.filter((c) => c.job === "Director").map((c) => c.name),

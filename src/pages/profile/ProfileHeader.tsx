@@ -1,10 +1,14 @@
 import DeleteAccountModal from "@/components/profile/DeleteAccountModal";
 import EditProfileModal from "@/components/profile/EditProfileModal";
+import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
+import { getErrorMessage } from "@/utils/getErrorMessage.util";
 import { ActionIcon, Avatar, Box, Group, Menu, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import {
   IconDotsVertical,
+  IconKey,
   IconLogout,
   IconPencil,
   IconTrash,
@@ -18,6 +22,25 @@ const ProfileHeader = () => {
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
+  };
+
+  const handleChangePassword = async () => {
+    if (!user?.email) return;
+
+    try {
+      await authService.forgotPassword(user.email.trim().toLowerCase());
+      notifications.show({
+        color: "primary",
+        title: "Check your inbox",
+        message: `We sent a password reset link to ${user.email}.`,
+      });
+    } catch (err) {
+      notifications.show({
+        color: "red",
+        title: "Couldn't send email",
+        message: getErrorMessage(err, "Something went wrong. Try again..."),
+      });
+    }
   };
 
   const [editOpened, { open: openEdit, close: closeEdit }] =
@@ -76,6 +99,13 @@ const ProfileHeader = () => {
           >
             Edit profile
           </Menu.Item>
+          <Menu.Item
+            leftSection={<IconKey size={16} />}
+            onClick={handleChangePassword}
+          >
+            Change password
+          </Menu.Item>
+
           <Menu.Item
             leftSection={<IconLogout size={16} />}
             onClick={handleLogout}

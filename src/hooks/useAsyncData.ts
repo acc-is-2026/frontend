@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { getErrorMessage } from "@/utils/getErrorMessage.util";
 
 interface AsyncState<T> {
@@ -29,11 +29,13 @@ export function useAsyncData<T>(
     setState({ key: null, data: null, error: null });
   }
 
+  const runFetcher = useEffectEvent(fetcher);
+
   useEffect(() => {
     if (requestKey === null) return;
     let cancelled = false;
 
-    fetcher()
+    runFetcher()
       .then((data) => {
         if (!cancelled) setState({ key: requestKey, data, error: null });
       })

@@ -19,16 +19,15 @@ export function Home() {
     mediaType === "MOVIE" ? "movie" : mediaType === "TV" ? "tv" : "all";
 
   const { items: trendingItems, isLoading: loadingTrending } = useMediaShelf(
+    `trending-${mediaType}`,
     () => tmdbService.getTrending(trendingTarget, "week"),
     mediaType === "TV" ? "TV" : "MOVIE",
-    [mediaType],
   );
 
   const isTheaterVisible = mediaType !== "TV";
   const { items: theaterItems, isLoading: loadingTheater } = useMediaShelf(
+    "now-playing",
     () => tmdbService.getNowPlayingMovies(),
-    "MOVIE",
-    [],
   );
 
   const { items: watchlistItems, isLoading: loadingWatchlist } =

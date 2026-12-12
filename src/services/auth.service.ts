@@ -41,11 +41,14 @@ export const authService = {
       bootstrapPromise = (async () => {
         try {
           localStorage.removeItem("auth-storage");
-        } catch {}
+        } catch {
+          // localStorage can be blocked by the browser
+        }
 
         try {
           await refreshSession();
         } catch {
+          // no active session, the user stays logged out
         } finally {
           useAuthStore.getState().finishInitializing();
         }

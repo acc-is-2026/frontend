@@ -13,6 +13,7 @@ import Watchlist from "@/pages/watchlist/Watchlist";
 import { Search } from "@/pages/search/Search";
 import MovieDetails from "@/pages/movie/MovieDetails";
 import CollectionDetails from "@/pages/collection/CollectionDetails";
+import ShowDetails from "@/pages/tv/ShowDetails";
 
 const router = createBrowserRouter([
   {
@@ -41,6 +42,10 @@ const router = createBrowserRouter([
           {
             path: "movie/:id",
             element: <MovieDetails />,
+          },
+          {
+            path: "tv/:id",
+            element: <ShowDetails />,
           },
 
           {

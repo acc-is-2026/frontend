@@ -1,14 +1,34 @@
-import type { TmdbTvDetails } from "@/types/tmdb.type";
+import type { TmdbEpisodeSummary, TmdbTvDetails } from "@/types/tmdb.type";
 
 export interface EpisodeRef {
   season: number;
   episode: number;
 }
 
+export const getTodayLocal = (): string => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+const getLastAired = (tv: TmdbTvDetails): TmdbEpisodeSummary | null => {
+  const next = tv.next_episode_to_air;
+  if (
+    next &&
+    next.season_number > 0 &&
+    next.air_date &&
+    next.air_date <= getTodayLocal()
+  ) {
+    return next;
+  }
+
+  const last = tv.last_episode_to_air;
+  return last && last.season_number > 0 ? last : null;
+};
+
 export const getAiredEpisodes = (tv: TmdbTvDetails): EpisodeRef[] => {
-  const lastAired = tv.last_episode_to_air?.season_number
-    ? tv.last_episode_to_air
-    : null;
+  const lastAired = getLastAired(tv);
 
   return getRegularSeasons(tv)
     .filter((s) => !lastAired || s.season_number <= lastAired.season_number)
@@ -57,14 +77,13 @@ export const countRemainingEpisodes = (
   tv: TmdbTvDetails,
   next: EpisodeRef,
 ): number => {
-  const lastAired = tv.last_episode_to_air;
-  const endIndex =
-    lastAired && lastAired.season_number > 0
-      ? toAbsoluteIndex(tv, {
-          season: lastAired.season_number,
-          episode: lastAired.episode_number,
-        })
-      : getRegularSeasons(tv).reduce((sum, s) => sum + s.episode_count, 0);
+  const lastAired = getLastAired(tv);
+  const endIndex = lastAired
+    ? toAbsoluteIndex(tv, {
+        season: lastAired.season_number,
+        episode: lastAired.episode_number,
+      })
+    : getRegularSeasons(tv).reduce((sum, s) => sum + s.episode_count, 0);
 
   return Math.max(0, endIndex - toAbsoluteIndex(tv, next) + 1);
 };

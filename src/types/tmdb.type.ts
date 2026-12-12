@@ -75,6 +75,7 @@ export interface TmdbTvDetails {
   episode_run_time: number[];
   seasons: TmdbSeasonSummary[];
   last_episode_to_air: TmdbEpisodeSummary | null;
+  next_episode_to_air: TmdbEpisodeSummary | null;
   content_ratings: {
     results: { iso_3166_1: string; rating: string }[];
   };

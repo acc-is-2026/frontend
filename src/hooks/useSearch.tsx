@@ -1,16 +1,14 @@
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { tmdbService } from "@/services/tmdb.service";
 import { type MediaTypeFilter } from "@/store/useFilterStore";
 import type { TmdbMediaItem } from "@/types/tmdb.type";
-import { getErrorMessage } from "@/utils/getErrorMessage.util";
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+
+const NO_RESULTS: TmdbMediaItem[] = [];
 
 const useSearch = (mediaType: MediaTypeFilter) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
-  const [results, setResults] = useState<TmdbMediaItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handleSearch = (newQuery: string) => {
     setSearchParams(
@@ -26,36 +24,25 @@ const useSearch = (mediaType: MediaTypeFilter) => {
     );
   };
 
-  const fetchResults = async () => {
-    setIsLoading(true);
-
-    try {
+  const { data, isLoading, error, retry } = useAsyncData(
+    `search-${mediaType}-${query}`,
+    () => {
       const tmdbSearchType =
         mediaType === "ALL"
           ? "multi"
           : (mediaType.toLowerCase() as "movie" | "tv");
 
-      const response = await tmdbService.search(query, tmdbSearchType, 1);
-      setResults(response.results);
-    } catch (error) {
-      console.error("Search error:", error);
-      setError(getErrorMessage(error, "Something went wrong. Try again..."));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchResults();
-  }, [query, mediaType]);
+      return tmdbService.search(query, tmdbSearchType, 1);
+    },
+  );
 
   return {
     query,
-    results,
+    results: data?.results ?? NO_RESULTS,
     isLoading,
     error,
     handleSearch,
-    refetch: fetchResults,
+    refetch: retry,
   };
 };
 

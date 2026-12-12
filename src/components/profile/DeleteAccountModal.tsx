@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
 import {
   IconAlertCircle,
@@ -15,9 +15,10 @@ interface DeleteAccountModalProps {
 
 const DeleteAccountModal = ({ opened, onClose }: DeleteAccountModalProps) => {
   const { error, isLoading, resetState, handleDelete } = useDeleteAccount();
+  const handleOpen = useEffectEvent(resetState);
 
   useEffect(() => {
-    if (opened) resetState();
+    if (opened) handleOpen();
   }, [opened]);
 
   return (

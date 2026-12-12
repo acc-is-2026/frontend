@@ -24,9 +24,19 @@ export function useInfiniteMediaList<T extends ListMediaItem>(
   fetchPage: (page: number) => Promise<MediaPage<T>>,
 ) {
   const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [hasMore, setHasMore] = useState(true);
+
+  // Reset the list during render when the source changes.
+  const [source, setSource] = useState(() => fetchPage);
+  if (source !== fetchPage) {
+    setSource(() => fetchPage);
+    setItems([]);
+    setLoading(true);
+    setError("");
+    setHasMore(true);
+  }
 
   const generation = useRef(0);
   const pageRef = useRef(0);
@@ -38,51 +48,53 @@ export function useInfiniteMediaList<T extends ListMediaItem>(
     threshold: 0.5,
   });
 
-  const loadMore = useCallback(async () => {
-    if (busyRef.current || !hasMoreRef.current) return;
-
+  const requestNextPage = useCallback(() => {
     const current = generation.current;
     const nextPage = pageRef.current + 1;
 
     busyRef.current = true;
-    setLoading(true);
-    setError("");
 
-    try {
-      const result = await fetchPage(nextPage);
-      if (current !== generation.current) return;
+    fetchPage(nextPage)
+      .then((result) => {
+        if (current !== generation.current) return;
 
-      pageRef.current = nextPage;
-      hasMoreRef.current = result.hasMore;
-      setHasMore(result.hasMore);
-      setItems((prev) =>
-        dedupe(nextPage === 1 ? result.items : [...prev, ...result.items]),
-      );
-    } catch (error) {
-      if (current === generation.current) {
+        pageRef.current = nextPage;
+        hasMoreRef.current = result.hasMore;
+        setHasMore(result.hasMore);
+        setItems((prev) =>
+          dedupe(nextPage === 1 ? result.items : [...prev, ...result.items]),
+        );
+      })
+      .catch((error) => {
+        if (current !== generation.current) return;
+
         console.error("Fetch error:", error);
         setError(
           getErrorMessage(error, "Something went wrong. Please try again."),
         );
-      }
-    } finally {
-      if (current === generation.current) {
+      })
+      .finally(() => {
+        if (current !== generation.current) return;
+
         busyRef.current = false;
         setLoading(false);
-      }
-    }
+      });
   }, [fetchPage]);
+
+  const loadMore = useCallback(() => {
+    if (busyRef.current || !hasMoreRef.current) return;
+
+    setLoading(true);
+    setError("");
+    requestNextPage();
+  }, [requestNextPage]);
 
   useEffect(() => {
     generation.current += 1;
     pageRef.current = 0;
-    busyRef.current = false;
     hasMoreRef.current = true;
-    setItems([]);
-    setHasMore(true);
-    setError("");
-    loadMore();
-  }, [loadMore]);
+    requestNextPage();
+  }, [requestNextPage]);
 
   useEffect(() => {
     if (entry?.isIntersecting && !error) loadMore();

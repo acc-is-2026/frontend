@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import {
   Alert,
   Button,
@@ -30,8 +30,10 @@ const EditProfileModal = ({ opened, onClose }: EditProfileModalProps) => {
     handleSubmit,
   } = useEditProfileForm(onClose);
 
+  const handleOpen = useEffectEvent(resetForm);
+
   useEffect(() => {
-    if (opened) resetForm();
+    if (opened) handleOpen();
   }, [opened]);
 
   return (

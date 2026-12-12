@@ -1,38 +1,20 @@
-import { useState, useEffect } from "react";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { normalizeTmdbItem, type NormalizedMedia } from "@/utils/media.util";
 import type { TmdbMediaItem } from "@/types/tmdb.type";
 
+const NO_ITEMS: NormalizedMedia[] = [];
+
 export function useMediaShelf(
+  key: string,
   fetcher: () => Promise<{ results: TmdbMediaItem[] }>,
   defaultMediaType: "MOVIE" | "TV" = "MOVIE",
-  dependencies: unknown[] = [],
 ) {
-  const [items, setItems] = useState<NormalizedMedia[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading } = useAsyncData(key, async () => {
+    const { results } = await fetcher();
+    return (results || []).map((item) =>
+      normalizeTmdbItem(item, defaultMediaType),
+    );
+  });
 
-  useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
-
-    fetcher()
-      .then((data) => {
-        if (!isMounted) return;
-
-        setItems(
-          (data.results || []).map((item) =>
-            normalizeTmdbItem(item, defaultMediaType),
-          ),
-        );
-      })
-      .catch((err) => console.error("Shelf loading error:", err))
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, dependencies);
-
-  return { items, isLoading };
+  return { items: data ?? NO_ITEMS, isLoading };
 }

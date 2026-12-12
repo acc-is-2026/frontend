@@ -87,7 +87,7 @@ export const Search = () => {
           </AnimatePresence>
         </SimpleGrid>
       ) : (
-        query && !isLoading && <EmptyList title="No results..." />
+        query && !error && <EmptyList title="No results..." />
       )}
     </Container>
   );
